@@ -3,23 +3,15 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const backendUrl = process.env.BACKEND_API_URL;
+const backendUrl =
+  process.env.BACKEND_API_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  "http://localhost:8000";
 
 export async function GET() {
-  if (!backendUrl) {
-    return NextResponse.json(
-      {
-        error: "BACKEND_API_URL is not configured",
-      },
-      {
-        status: 500,
-      }
-    );
-  }
-
   try {
     const response = await fetch(
-      `${backendUrl}/api/decisions/D001/context`,
+      `${backendUrl.replace(/\/$/, "")}/api/decisions/D001/context`,
       {
         cache: "no-store",
       }

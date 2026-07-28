@@ -3,25 +3,17 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const backendUrl = process.env.BACKEND_API_URL;
+const backendUrl =
+  process.env.BACKEND_API_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  "http://localhost:8000";
 
 export async function POST(request: Request) {
-  if (!backendUrl) {
-    return NextResponse.json(
-      {
-        error: "BACKEND_API_URL is not configured",
-      },
-      {
-        status: 500,
-      }
-    );
-  }
-
   try {
     const requestBody = await request.json();
 
     const response = await fetch(
-      `${backendUrl}/api/ask`,
+      `${backendUrl.replace(/\/$/, "")}/api/ask`,
       {
         method: "POST",
         headers: {
